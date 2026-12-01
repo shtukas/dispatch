@@ -1,0 +1,8 @@
+
+NxSubtask:
+    - uuid        : String
+    - mikuType    : "NxSubtask"
+    - unixtime    :
+    - datetime    :
+    - description : String
+    - targetuuid  : String

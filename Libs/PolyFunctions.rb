@@ -27,7 +27,7 @@ class PolyFunctions
             end
         end
 
-        if item["mikuType"] == "NxBefore" then
+        if item["mikuType"] == "NxSubtask" then
             target = Items::itemOrNull(item["targetuuid"])
             if target then
                 accounts = accounts + PolyFunctions::itemToBankingAccounts(target)
@@ -80,11 +80,11 @@ class PolyFunctions
         if item["mikuType"] == "Wave" then
             return Waves::toString(item)
         end
-        if item["mikuType"] == "NxBefore" then
-            return "✨ #{item["description"]}"
+        if item["mikuType"] == "NxOpen" then
+            return NxOpens::toString(item)
         end
-        if item["mikuType"] == "NxAfter" then
-            return "➤ #{item["description"]}"
+        if item["mikuType"] == "NxSubtask" then
+            return "✨ #{item["description"]}"
         end
         if item["mikuType"] == "NxDeleted" then
             return "☠️  deleted (was: #{item["description"]})"

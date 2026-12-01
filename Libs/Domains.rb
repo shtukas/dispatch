@@ -22,4 +22,10 @@ class Domains
         end
         "infinity"
     end
+
+    # Domains::suffix(item)
+    def self.suffix(item)
+        return "" if item["domain"].nil?
+        " (#{item["domain"]})".yellow
+    end
 end

@@ -77,14 +77,13 @@ class PolyActions
             return
         end
 
-        if item["mikuType"] == "NxBefore" then
-            if LucilleCore::askQuestionAnswerAsBoolean("destroy: '#{PolyFunctions::toString(item).green} ? '", true) then
-                PolyActions::destroy(item, true)
-            end
+        if item["mikuType"] == "NxOpen" then
+            NxBalls::stop(item)
+            DoNotShowUntil::doNotShowUntil(item, CommonUtils::unixtimeAtTomorrowMorningAtLocalTimezone())
             return
         end
 
-        if item["mikuType"] == "NxAfter" then
+        if item["mikuType"] == "NxSubtask" then
             if LucilleCore::askQuestionAnswerAsBoolean("destroy: '#{PolyFunctions::toString(item).green} ? '", true) then
                 PolyActions::destroy(item, true)
             end
@@ -165,31 +164,21 @@ class PolyActions
 
         NxBalls::stop(item)
 
-        befores = Items::mikuType("NxBefore").select{|x| x["targetuuid"] == item["uuid"] }
-        if befores.size > 0 then
-            puts "item has befores, cannot be destroyed right now"
+        subtasks = Items::mikuType("NxSubtask").select{|x| x["targetuuid"] == item["uuid"] }
+        if subtasks.size > 0 then
+            puts "item has subtasks, cannot be destroyed right now"
             LucilleCore::pressEnterToContinue()
             return
         end
 
-        afters = Items::mikuType("NxAfter")
-                .select{|x| x["targetuuid"] == item["uuid"] }
-        if afters.size > 0 then
-            if LucilleCore::askQuestionAnswerAsBoolean("destroy: '#{PolyFunctions::toString(item).green}', and promoting #{afters.size} afters ? ", true) then
-                afters.each{|after|
-                    # Basically we want the after to get all the properties of the item
-                    # except the description that we get from the after itself
-                    itemx = item.clone()
-                    itemx["uuid"] = after["uuid"]
-                    itemx["description"] = after["description"]
-                    Items::commitItem(itemx) # this way the after has been updated, including taking the MikuType of the item
-                }
+        if item["mikuType"] == "NxOndate" then
+            if already_confirmed or LucilleCore::askQuestionAnswerAsBoolean("destroy: '#{PolyFunctions::toString(item).green} ? '", true) then
                 Items::deleteItem(item["uuid"])
             end
             return
         end
 
-        if item["mikuType"] == "NxOndate" then
+        if item["mikuType"] == "NxOpen" then
             if already_confirmed or LucilleCore::askQuestionAnswerAsBoolean("destroy: '#{PolyFunctions::toString(item).green} ? '", true) then
                 Items::deleteItem(item["uuid"])
             end
@@ -217,14 +206,7 @@ class PolyActions
             return
         end
 
-        if item["mikuType"] == "NxBefore" then
-            if already_confirmed or LucilleCore::askQuestionAnswerAsBoolean("destroy: '#{PolyFunctions::toString(item).green} ? '", true) then
-                Items::deleteItem(item["uuid"])
-            end
-            return
-        end
-
-        if item["mikuType"] == "NxAfter" then
+        if item["mikuType"] == "NxSubtask" then
             if already_confirmed or LucilleCore::askQuestionAnswerAsBoolean("destroy: '#{PolyFunctions::toString(item).green} ? '", true) then
                 Items::deleteItem(item["uuid"])
             end

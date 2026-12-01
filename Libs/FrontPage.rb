@@ -23,7 +23,7 @@ class FrontPage
         storePrefix = "(#{store.prefixString()})"
         lines = []
 
-        line = "#{storePrefix} #{PolyFunctions::toString(item)}#{UxPayloads::suffixString(item)}#{NxBalls::nxballSuffixStatusIfRelevant(item)}#{DoNotShowUntil::suffix(item)}"
+        line = "#{storePrefix} #{PolyFunctions::toString(item)}#{UxPayloads::suffixString(item)}#{NxBalls::nxballSuffixStatusIfRelevant(item)}#{Domains::suffix(item)}#{DoNotShowUntil::suffix(item)}"
         if TmpSkip1::isSkipped(item) then
             line = line.yellow
         end
@@ -38,21 +38,12 @@ class FrontPage
         end
         lines << line
 
-        befores = Items::mikuType("NxBefore")
+        subtasks = Items::mikuType("NxSubtask")
                     .select{|x| x["targetuuid"] == item["uuid"] }
-        befores.each{|before|
-            store.register(before, false)
+        subtasks.each{|subtask|
+            store.register(subtask, false)
             storePrefix = "(#{store.prefixString()})"
-            line = "#{storePrefix}    ➤ (before) #{before["description"]}"
-            lines << line
-        }
-
-        afters = Items::mikuType("NxAfter")
-                    .select{|x| x["targetuuid"] == item["uuid"] }
-        afters.each{|after|
-            store.register(after, false)
-            storePrefix = "(#{store.prefixString()})"
-            line = "#{storePrefix}    ➤ (after) #{after["description"]}"
+            line = "#{storePrefix}    ➤ (subtask) #{subtask["description"]}"
             lines << line
         }
 
@@ -88,6 +79,7 @@ class FrontPage
             Waves::listingItemsNonInterruption(),
             NxOndates::listingItems(),
             NxBackups::listingItems(),
+            NxOpens::listingItems(),
             NxTasks::listingItems()
         ]
             .flatten

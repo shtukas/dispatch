@@ -29,6 +29,10 @@ class Fsck
             return
         end
 
+        if item["mikuType"] == "NxOpen" then
+            return
+        end
+
         if item["mikuType"] == "Wave" then
             return
         end
@@ -64,11 +68,7 @@ class Fsck
             return
         end
 
-        if item["mikuType"] == "NxBefore" then
-            return
-        end
-
-        if item["mikuType"] == "NxAfter" then
+        if item["mikuType"] == "NxSubtask" then
             return
         end
 

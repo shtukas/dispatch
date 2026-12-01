@@ -5,7 +5,7 @@ class CommandsAndInterpreters
     # CommandsAndInterpreters::commands()
     def self.commands()
         [
-            "on items : .. | ... | <datecode> | access (*) | start (*) | done (*) | program (*) | expose (*) | add time * | skip (default item) | bank accounts * | payload (*) | bank data * | push * | * on <datecode> | edit * | destroy * | transmute (*) | dismiss | :: * (prioritise) | before * | after * | focus * | domain *",
+            "on items : .. | ... | <datecode> | access (*) | start (*) | done (*) | program (*) | expose (*) | add time * | skip (default item) | bank accounts * | payload (*) | bank data * | push * | * on <datecode> | edit * | destroy * | transmute (*) | dismiss | :: * (prioritise) | subtask * | focus * | domain *",
             "makers        : anniversary | wave | today | tomorrow | desktop | ondate | on <weekday> | backup | counter | todo | >> * (transmute) | directive | priority | priorities",
             "divings       : anniversaries | ondates | waves | desktop | backups | tomorrows | todays | counters | directives",
             "NxBalls       : start (*) | stop (*) | pause (*) | pursue (*)",
@@ -88,9 +88,13 @@ class CommandsAndInterpreters
             _, listord = Interpreting::tokenizer(input)
             item = store.get(listord.to_i)
             return if item.nil?
-            pitem = NxPriorities::prioritise(item)
-            puts JSON.pretty_generate(pitem)
-            GlobalPositioning::insert_last(pitem)
+            if item["mikuType"] != "NxPriority" then
+                pitem = NxPriorities::prioritise(item)
+                puts JSON.pretty_generate(pitem)
+                GlobalPositioning::insert_first(pitem)
+            else
+                GlobalPositioning::insert_first(item)
+            end
             return
         end
 
@@ -340,7 +344,7 @@ class CommandsAndInterpreters
             return
         end
 
-        if Interpreting::match("before *", input) then
+        if Interpreting::match("subtask *", input) then
             _, listord = Interpreting::tokenizer(input)
             item = store.get(listord.to_i)
             return if item.nil?
@@ -352,25 +356,7 @@ class CommandsAndInterpreters
             Items::setAttribute(uuid, "datetime", Time.new.utc.iso8601)
             Items::setAttribute(uuid, "description", description)
             Items::setAttribute(uuid, "targetuuid", item["uuid"])
-            Items::setAttribute(uuid, "mikuType", "NxBefore")
-            item = Items::itemOrNull(uuid)
-            puts JSON.pretty_generate(item)
-            return
-        end
-
-        if Interpreting::match("after *", input) then
-            _, listord = Interpreting::tokenizer(input)
-            item = store.get(listord.to_i)
-            return if item.nil?
-            description = LucilleCore::askQuestionAnswerAsString("description: ")
-            return if description == ""
-            uuid = SecureRandom.uuid
-            Items::init(uuid)
-            Items::setAttribute(uuid, "unixtime", Time.new.to_i)
-            Items::setAttribute(uuid, "datetime", Time.new.utc.iso8601)
-            Items::setAttribute(uuid, "description", description)
-            Items::setAttribute(uuid, "targetuuid", item["uuid"])
-            Items::setAttribute(uuid, "mikuType", "NxAfter")
+            Items::setAttribute(uuid, "mikuType", "NxSubtask")
             item = Items::itemOrNull(uuid)
             puts JSON.pretty_generate(item)
             return

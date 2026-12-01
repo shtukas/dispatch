@@ -7,6 +7,10 @@ class Transmute
             Items::setAttribute(item["uuid"], "mikuType", "NxDirective")
             return Items::itemOrNull(item["uuid"])
         end
+        if item["mikuType"] == "NxOndate" and targetType == "NxOpen" then
+            Items::setAttribute(item["uuid"], "mikuType", "NxOpen")
+            return Items::itemOrNull(item["uuid"])
+        end
         if item["mikuType"] == "NxOndate" and targetType == "NxPriority" then
             Items::setAttribute(item["uuid"], "mikuType", "NxPriority")
             return Items::itemOrNull(item["uuid"])
@@ -26,6 +30,11 @@ class Transmute
             Items::setAttribute(item["uuid"], "interruption", LucilleCore::askQuestionAnswerAsBoolean("interruption ?: "))
             return Items::itemOrNull(item["uuid"])
         end
+        if item["mikuType"] == "NxPriority" and targetType == "NxOpen" then
+            Items::setAttribute(item["uuid"], "domain", Domains::interactivelyDecideDomainOrNull())
+            Items::setAttribute(item["uuid"], "mikuType", "NxOpen")
+            return Items::itemOrNull(item["uuid"])
+        end
         if item["mikuType"] == "NxPriority" and targetType == "NxTask" then
             Items::setAttribute(item["uuid"], "global-pos-07", GlobalPositioning::first_position() - 1)
             Items::setAttribute(item["uuid"], "parentuuid", root["uuid"]) # this should come after GlobalPositioning::decideNewElementPositionInParent
@@ -39,8 +48,8 @@ class Transmute
     # Transmute::transmute(item)
     def self.transmute(item)
         mapping = {
-            "NxOndate" => ["NxDirective","NxPriority","NxTask", "Wave"],
-            "NxPriority"   => ["NxTask"],
+            "NxOndate" => ["NxDirective","NxPriority","NxTask", "Wave", "NxOpen"],
+            "NxPriority"   => ["NxTask", "NxOpen"],
         }
         targetTypes = mapping[item["mikuType"]]
         if targetTypes.nil? or targetTypes.empty? then
