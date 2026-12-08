@@ -10,7 +10,7 @@ class CommandsAndInterpreters
             "makers        : anniversary | wave | today | tomorrow | desktop | ondate | on <weekday> | backup | counter | todo | >> * (transmute) | directive | priority | open",
             "divings       : anniversaries | ondates | waves | desktop | backups | tomorrows | todays | counters | directives",
             "NxBalls       : start (*) | stop (*) | pause (*) | pursue (*)",
-            "misc          : search | commands | fsck | fsck-force | global-maintenance | display <uuid>",
+            "misc          : search | commands | fsck | fsck-force | global-maintenance | display <uuid> | destroy-priorities-batch <pattern>",
         ].join("\n")
     end
 
@@ -106,6 +106,19 @@ class CommandsAndInterpreters
             LucilleCore::pressEnterToContinue()
             return
         end
+
+        if Interpreting::match("destroy-priorities-batch *", input) then
+            _, pattern = Interpreting::tokenizer(input)
+            Items::mikuType("NxPriority").each{|item|
+                if item["description"].include?(pattern) then
+                    if LucilleCore::askQuestionAnswerAsBoolean("destroy: '#{PolyFunctions::toString(item)}' ? ", true) then
+                        PolyActions::destroy(item, true)
+                    end
+                end
+            }
+            return
+        end
+
 
         if Interpreting::match("dismiss", input) then
             item = store.getDefault()

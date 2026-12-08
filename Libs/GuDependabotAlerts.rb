@@ -5,7 +5,7 @@ class GuDependabotAlerts
 
     # GuDependabotAlerts::getData()
     def self.getData()
-        result_filepath = "#{Config::userHomeDirectory()}/Galaxy/Software/vulnerability-monitor/11-results.jsonlines.txt"
+        result_filepath = "#{Config::userHomeDirectory()}/Galaxy/Software-G/vulnerability-monitor/11-results.jsonlines.txt"
         return [] if !File.exist?(result_filepath)
         IO.read(result_filepath)
                         .strip
@@ -15,6 +15,7 @@ class GuDependabotAlerts
 
     # GuDependabotAlerts::process()
     def self.process()
+        return if Config::instanceId() != "Lucille26-pascal-honore"
         GuDependabotAlerts::getData().each{|entries|
             entries.each{|entry|
                 url = entry["html_url"]
