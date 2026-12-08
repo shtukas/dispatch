@@ -94,15 +94,6 @@ class UxPayloads
                 "uniquestring" => uniquestring
             }
         end
-        if type == "open cycle" then
-            name1 = LucilleCore::askQuestionAnswerAsString("name (empty to abort): ")
-            return nil if name1 == ""
-            return {
-                "uuid"     => SecureRandom.uuid,
-                "mikuType" => "OpenCycle",
-                "name"     => name1
-            }
-        end
         raise "(error: 9dc106ff-44c6)"
     end
 
@@ -120,9 +111,6 @@ class UxPayloads
         end
         if payload["mikuType"] == "Dx8Unit" then
             return "(Dx8Unit)"
-        end
-        if payload["mikuType"] == "OpenCycle" then
-            return "(open-cycle)"
         end
         if payload["mikuType"] == "Text" then
             return "(text)"
@@ -213,20 +201,6 @@ class UxPayloads
                     system("open '#{location}'")
                     LucilleCore::pressEnterToContinue()
                 end
-            else
-                puts "could not locate: #{location}"
-                LucilleCore::pressEnterToContinue()
-            end
-            return
-        end
-        if payload["mikuType"] == "OpenCycle" then
-            name1 = payload["name"]
-            puts "accessing open cycle: #{name1}"
-            location = Atlas::uniqueStringToLocationOrNull(name1)
-            if location then
-                puts "opening directory: #{location}"
-                system("open '#{location}'")
-                LucilleCore::pressEnterToContinue()
             else
                 puts "could not locate: #{location}"
                 LucilleCore::pressEnterToContinue()
@@ -332,10 +306,6 @@ class UxPayloads
             if payload["id"].nil? then
                 raise "could not find `id` attribute for payload #{payload}"
             end
-            return
-        end
-
-        if payload["mikuType"] == "OpenCycle" then
             return
         end
 

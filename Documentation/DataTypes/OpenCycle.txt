@@ -1,5 +1,0 @@
-{
-    "uuid"     : String
-    "mikuType" : "OpenCycle"
-    "name"     : String
-}

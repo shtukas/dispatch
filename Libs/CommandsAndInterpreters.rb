@@ -6,7 +6,8 @@ class CommandsAndInterpreters
     def self.commands()
         [
             "on items : .. | ... | <datecode> | access (*) | start (*) | done (*) | program (*) | expose (*) | add time * | skip (default item) | bank accounts * | payload (*) | bank data * | push * | * on <datecode> | edit * | destroy * | transmute (*) | dismiss | :: * (prioritise) | subtask * | focus * | domain *",
-            "makers        : anniversary | wave | today | tomorrow | desktop | ondate | on <weekday> | backup | counter | todo | >> * (transmute) | directive | priority | priorities",
+            "on items : engine * (NxOpen only)",
+            "makers        : anniversary | wave | today | tomorrow | desktop | ondate | on <weekday> | backup | counter | todo | >> * (transmute) | directive | priority | open",
             "divings       : anniversaries | ondates | waves | desktop | backups | tomorrows | todays | counters | directives",
             "NxBalls       : start (*) | stop (*) | pause (*) | pursue (*)",
             "misc          : search | commands | fsck | fsck-force | global-maintenance | display <uuid>",
@@ -205,6 +206,17 @@ class CommandsAndInterpreters
             return
         end
 
+        if Interpreting::match("engine *", input) then
+            _, listord = Interpreting::tokenizer(input)
+            item = store.get(listord.to_i)
+            return if item.nil?
+            return if item["mikuType"] != "NxOpen"
+            engine = Engine::interactivelyBuildEngineOrNull()
+            return if engine.nil?
+            Items::setAttribute(item["uuid"], "engine", engine)
+            return
+        end
+
         if Interpreting::match("payload *", input) then
             _, listord = Interpreting::tokenizer(input)
             item = store.get(listord.to_i)
@@ -378,15 +390,10 @@ class CommandsAndInterpreters
             return
         end
 
-        if Interpreting::match("priorities", input) then
-            text = CommonUtils::editTextSynchronously("").strip
-            return if text == ""
-            text.lines
-                .map{|line| line.strip }
-                .reverse.each{|line|
-                    item = NxPriorities::issueNew(line)
-                    puts JSON.pretty_generate(item)
-                }
+        if Interpreting::match("open", input) then
+            item = NxOpens::interactivelyIssueNewOrNull()
+            return if item.nil?
+            puts JSON.pretty_generate(item)
             return
         end
 

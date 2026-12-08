@@ -1,0 +1,23 @@
+
+NxOpen:
+    - uuid         : String
+    - mikuType     : "NxOpen"
+    - unixtime     :
+    - datetime     :
+    - description  : String
+    - engine       : null or (Engine)
+
+(Engine) 
+{
+    "type" : "do and done"
+    "onlyOnDays": nil | [<daynames lowecase>]
+}
+{
+    "type" : "read and done"
+    "onlyOnDays": nil | [<daynames lowecase>]
+}
+{
+    "type" : "daily commitment"
+    "hours": Float
+    "onlyOnDays": nil | [<daynames lowecase>]
+}

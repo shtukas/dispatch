@@ -161,6 +161,7 @@ require_relative "NxCounters.rb"
 require_relative "NxPriorities.rb"
 require_relative "NxDirectives.rb"
 require_relative "NxOpen.rb"
+require_relative "Engine.rb"
 
 require_relative "Operations.rb"
 
