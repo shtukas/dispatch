@@ -19,35 +19,40 @@ class FrontPage
     # FrontPage::toString2(store, item, canBeDefault)
     def self.toString2(store, item, canBeDefault)
         return nil if item.nil?
+
+        if item["mikuType"] == "ListingDirectiveSeparation" then
+            return ["         -- ^ sorted ---------------------"]
+        end
+
         store.register(item, canBeDefault)
         storePrefix = "(#{store.prefixString()})"
-        lines = []
+        strings = []
 
-        line = "#{storePrefix} #{PolyFunctions::toString(item)}#{UxPayloads::suffixString(item)}#{NxBalls::nxballSuffixStatusIfRelevant(item)}#{Domains::suffix(item)}#{DoNotShowUntil::suffix(item)}"
+        str = "#{storePrefix} #{PolyFunctions::toString(item)}#{UxPayloads::suffixString(item)}#{NxBalls::nxballSuffixStatusIfRelevant(item)}#{Domains::suffix(item)}#{DoNotShowUntil::suffix(item)}"
         if TmpSkip1::isSkipped(item) then
-            line = line.yellow
+            str = str.yellow
         end
         if !DoNotShowUntil::isVisible(item) then
-            line = line.yellow
+            str = str.yellow
         end
         if NxBalls::itemIsActive(item) then
-            line = line.green
+            str = str.green
         end
         if NxBalls::itemIsRunning(item) then
-            line = line.green
+            str = str.green
         end
-        lines << line
+        strings << str
 
         subtasks = Items::mikuType("NxSubtask")
                     .select{|x| x["targetuuid"] == item["uuid"] }
         subtasks.each{|subtask|
             store.register(subtask, false)
             storePrefix = "(#{store.prefixString()})"
-            line = "#{storePrefix}    ➤ (subtask) #{subtask["description"]}"
-            lines << line
+            str = "#{storePrefix}    ➤ (subtask) #{subtask["description"]}"
+            strings << str
         }
 
-        lines
+        strings
     end
 
     # -----------------------------------------
@@ -120,16 +125,31 @@ class FrontPage
         t1 = Time.new.to_f
 
         store = ItemStore.new()
+
         items = FrontPage::itemsForListingOrdered()
-        items = NxBalls::activeItems() + items
+        sorted, nonsorted = items.partition{|item| ListPos39::hasACurrentPosition(item) }
+
+        separation = (lambda {|sorted|
+            if sorted.size > 0 then
+                {
+                    "mikuType" => "ListingDirectiveSeparation"
+                }
+            else
+                nil
+            end
+        }).call(sorted)
+
+        items = (NxBalls::activeItems() + sorted + [separation] + items).compact
         items = CommonUtils::removeDuplicateObjectsOnAttribute(items, "uuid")
 
-        items = items.take(CommonUtils::screenHeight()-7)
+        available_height = CommonUtils::screenHeight()-5
 
         items.each{|item|
-            lines = FrontPage::toString2(store, item, FrontPage::canBeDefault(item))
-            lines.each{|line|
-                puts line
+            next if available_height <= 0
+            strings = FrontPage::toString2(store, item, FrontPage::canBeDefault(item))
+            strings.each{|str|
+                puts str
+                available_height = available_height - str.lines.count
             }
         }
 
