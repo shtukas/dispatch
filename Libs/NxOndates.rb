@@ -3,9 +3,9 @@ class NxOndates
 
     # NxOndates::interactivelyIssueNewOrNull()
     def self.interactivelyIssueNewOrNull()
+        date = CommonUtils::interactivelyMakeADate()
         description = LucilleCore::askQuestionAnswerAsString("description: ")
         return nil if description == ""
-        date = CommonUtils::interactivelyMakeADate()
         uuid = SecureRandom.uuid
         Items::init(uuid)
         Items::setAttribute(uuid, "unixtime", Time.new.to_i)
