@@ -171,7 +171,6 @@ class FrontPage
     def self.main()
         initialCodeTrace = CommonUtils::catalystTraceCode()
         loop {
-            Operations::privateGardenManagement()
             FrontPage::displayListing(initialCodeTrace)
         }
     end

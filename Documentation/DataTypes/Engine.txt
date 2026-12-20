@@ -1,0 +1,5 @@
+(Engine)
+{
+    "type" : "daily commitment"
+    "hours": Float
+}

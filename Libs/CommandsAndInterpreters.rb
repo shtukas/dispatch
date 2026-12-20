@@ -223,7 +223,11 @@ class CommandsAndInterpreters
             _, listord = Interpreting::tokenizer(input)
             item = store.get(listord.to_i)
             return if item.nil?
-            return if item["mikuType"] != "NxOpen"
+            if item["mikuType"] != "NxOpen" then
+                puts "At the moment we are only setting engines on NxOpens"
+                LucilleCore::pressEnterToContinue()
+                return
+            end
             engine = Engine::interactivelyBuildEngineOrNull()
             return if engine.nil?
             Items::setAttribute(item["uuid"], "engine", engine)
