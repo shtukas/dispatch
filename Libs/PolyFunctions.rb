@@ -13,15 +13,8 @@ class PolyFunctions
             "number"      => item["uuid"]
         }
 
-        if item["parentuuid"] then
-            target = Items::itemOrNull(item["parentuuid"])
-            if target then
-                accounts = accounts + PolyFunctions::itemToBankingAccounts(target)
-            end
-        end
-
-        if item["donation-14"] then
-            target = Items::itemOrNull(item["donation-14"])
+        if item["donation-1829"] then
+            target = Items::itemOrNull(item["donation-1829"])
             if target then
                 accounts = accounts + PolyFunctions::itemToBankingAccounts(target)
             end
@@ -34,10 +27,12 @@ class PolyFunctions
             end
         end
 
-        accounts << {
-            "description" => item["mikuType"],
-            "number"      => "4108c8db-b84a-49b6-9bec-7dcbeb33c956:#{item["mikuType"]}"
-        }
+        if item[":blockaccount:"] then
+            accounts << {
+                "description" => item[":blockname:"],
+                "number"      => item[":blockaccount:"]
+            }
+        end
 
         accounts.reduce([]){|as, account|
             if as.map{|a| a["number"] }.include?(account["number"]) then

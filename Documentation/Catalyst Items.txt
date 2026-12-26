@@ -10,11 +10,9 @@ Cross types conventions (all optional):
     - skip-0843             : unixtime (skipped until this time)
     - do-not-show-until-51  : null or DateTime Iso8601 # 2025-11-02T21:49:59Z
     - payload-37            : null or UxPayload
-    - donation-14           : null or String # bank account to donate to
     - global-pos-07         : global positioning, Real [1]
     - listpos39             : ListPos39 # listing positioning, Real [2]
-    - parentuuid            : String
-    - domain                : null or Domain [3]
+    - donation-1829         : target id for donation
 
 [1] We use that one for every situation where an order is expected 
 

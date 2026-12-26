@@ -5,7 +5,7 @@ class CommandsAndInterpreters
     # CommandsAndInterpreters::commands()
     def self.commands()
         [
-            "on items : .. | ... | <datecode> | access (*) | start (*) | done (*) | program (*) | expose (*) | add time * | skip (default item) | bank accounts * | payload (*) | bank data * | push * | * on <datecode> | edit * | destroy * | transmute (*) | dismiss | :: * (prioritise) | subtask * | focus * | domain *",
+            "on items : .. | ... | <datecode> | access (*) | start (*) | done (*) | program (*) | expose (*) | add time * | skip (default item) | bank accounts * | payload (*) | bank data * | push * | * on <datecode> | edit * | destroy * | transmute (*) | dismiss | :: * (prioritise) | subtask * | focus * | donation *",
             "on items : engine * (NxOpen only)",
             "makers        : anniversary | wave | today | tomorrow | desktop | ondate | on <weekday> | backup | counter | todo | >> * (transmute) | directive | priority | open",
             "divings       : anniversaries | ondates | waves | desktop | backups | tomorrows | todays | counters | directives",
@@ -297,12 +297,12 @@ class CommandsAndInterpreters
             return
         end
 
-        if Interpreting::match("domain *", input) then
+        if Interpreting::match("donation *", input) then
             _, listord = Interpreting::tokenizer(input)
             item = store.get(listord.to_i)
             return if item.nil?
-            domain = Domains::interactivelyDecideDomain()
-            Items::setAttribute(item["uuid"], "domain", domain)
+            donationId = Donations::interactivelySelectDonationTargetIdOrNull()
+            Items::setAttribute(item["uuid"], "donation-1829", donationId)
             return
         end
 

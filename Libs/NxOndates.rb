@@ -49,5 +49,6 @@ class NxOndates
     def self.listingItems()
         Items::mikuType("NxOndate")
             .select{|item| item["date"] <= CommonUtils::today() }
+            .sort_by{|item| item["date"] }
     end
 end

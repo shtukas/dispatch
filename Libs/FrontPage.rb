@@ -21,14 +21,14 @@ class FrontPage
         return nil if item.nil?
 
         if item["mikuType"] == "ListingDirectiveSeparation" then
-            return ["         -- ^ sorted ---------------------"]
+            return [item["line"]]
         end
 
         store.register(item, canBeDefault)
         storePrefix = "(#{store.prefixString()})"
         strings = []
 
-        str = "#{storePrefix} #{PolyFunctions::toString(item)}#{UxPayloads::suffixString(item)}#{NxBalls::nxballSuffixStatusIfRelevant(item)}#{Domains::suffix(item)}#{DoNotShowUntil::suffix(item)}"
+        str = "#{storePrefix} #{PolyFunctions::toString(item)}#{UxPayloads::suffixString(item)}#{NxBalls::nxballSuffixStatusIfRelevant(item)}#{Donations::suffix(item)}#{DoNotShowUntil::suffix(item)}"
         if TmpSkip1::isSkipped(item) then
             str = str.yellow
         end
@@ -69,10 +69,8 @@ class FrontPage
         true
     end
 
-    # FrontPage::itemsForListingOrdered()
-    def self.itemsForListingOrdered()
-        domain = Domains::decideDomainUsingTheInstanceId()
-
+    # FrontPage::itemsForListingOrdered_v1()
+    def self.itemsForListingOrdered_v1()
         items = [
             NxDirectives::listingItems(),
             Waves::listingItemsInterruption(),
@@ -90,7 +88,125 @@ class FrontPage
             .flatten
             .select {|item| DoNotShowUntil::isVisible(item) }
             .select {|item| FrontPage::isAccessible(item) }
-            .select {|item| item["domain"].nil? or item["domain"] == domain }
+
+        is1, is2 = items.partition{|item| item["listpos39"] and item["listpos39"]["date"] == CommonUtils::today() }
+        is1 = is1.sort_by{|item| item["listpos39"]["position"] }
+        is1 + is2
+    end
+
+    # FrontPage::itemsForListingOrdered_v2()
+    def self.itemsForListingOrdered_v2()
+
+        block0 = [
+            Anniversaries::listingItems(),
+            NxDirectives::listingItems(),
+            Waves::listingItemsInterruption(),
+            Desktop::listingItems(),
+            NxPriorities::listingItems(),
+            NxNotifications::listingItems(),
+        ].flatten
+
+        blocks = []
+        blocks << {
+            "account" => "19348FD5-8E11-455A-8F1F-2D40A6AB582B",
+            "name" => "waves+",
+            "rtTarget" => 1.5,
+            "items" => lambda {
+                [
+                    {
+                        "uuid" => "11a12507-fe28-41c3-a1ba-2226988a0fd4",
+                        "mikuType" => "ListingDirectiveSeparation",
+                        "line" => "         -- waves(+) -----------------------"
+                    },
+                    NxBackups::listingItems(),
+                    NxCounters::listingItems(),
+                    Waves::listingItemsNonInterruption(),
+                ]
+                .flatten
+                .map{|item|
+                    item[":blockname:"] = "waves+"
+                    item[":blockaccount:"] = "19348FD5-8E11-455A-8F1F-2D40A6AB582B"
+                    item
+                }
+            }
+        }
+        blocks << {
+            "account" => "F18E1946-92BE-4F44-B090-C56385939FB6",
+            "name" => "ondate",
+            "rtTarget" => 2,
+            "items" => lambda {
+                [
+                    {
+                        "uuid" => "ecda77bb-fbb0-441e-9955-0d5ffeb71c94",
+                        "mikuType" => "ListingDirectiveSeparation",
+                        "line" => "         -- ondates ------------------------"
+                    },
+                    NxOndates::listingItems(),
+                ]
+                .flatten
+                .map{|item|
+                    item[":blockname:"] = "ondate"
+                    item[":blockaccount:"] = "F18E1946-92BE-4F44-B090-C56385939FB6"
+                    item
+                }
+            }
+        }
+
+        blocks << {
+            "account" => "B6FD142D-9D65-4025-AD94-21C105573D5D",
+            "name" => "opens",
+            "rtTarget" => 2,
+            "items" => lambda {
+                [
+                    {
+                        "uuid" => "7fafc4f0-7f85-432c-85a9-e8c61b5e5849",
+                        "mikuType" => "ListingDirectiveSeparation",
+                        "line" => "         -- opens --------------------------"
+                    },
+                    NxOpens::listingItems(),
+                ]
+                .flatten
+                .map{|item|
+                    item[":blockname:"] = "opens"
+                    item[":blockaccount:"] = "B6FD142D-9D65-4025-AD94-21C105573D5D"
+                    item
+                }
+            }
+        }
+
+        blocks << {
+            "account" => "9DB2FC84-9A08-4962-9311-1E9439ED74E3",
+            "name" => "tasks",
+            "rtTarget" => 1,
+            "items" => lambda {
+                [
+                    {
+                        "uuid" => "749463df-8461-433c-838a-92cb683315b3",
+                        "mikuType" => "ListingDirectiveSeparation",
+                        "line" => "         -- tasks --------------------------"
+                    },
+                    NxTasks::listingItems(),
+                ]
+                .flatten
+                .map{|item|
+                    item[":blockname:"] = "tasks"
+                    item[":blockaccount:"] = "9DB2FC84-9A08-4962-9311-1E9439ED74E3"
+                    item
+                }
+            }
+        }
+
+        items = block0
+        bitems = blocks
+            .sort_by{|block| BankDerivedData::recoveredAverageHoursPerDay(block["account"]) }
+            .map{|block| block["items"].call() }
+            .flatten
+
+        items = items + bitems
+
+        items = items
+            .select {|item| DoNotShowUntil::isVisible(item) }
+            .select {|item| FrontPage::isAccessible(item) }
 
         is1, is2 = items.partition{|item| item["listpos39"] and item["listpos39"]["date"] == CommonUtils::today() }
         is1 = is1.sort_by{|item| item["listpos39"]["position"] }
@@ -126,13 +242,14 @@ class FrontPage
 
         store = ItemStore.new()
 
-        items = FrontPage::itemsForListingOrdered()
+        items = FrontPage::itemsForListingOrdered_v2()
         sorted, nonsorted = items.partition{|item| ListPos39::hasACurrentPosition(item) }
 
         separation = (lambda {|sorted|
             if sorted.size > 0 then
                 {
-                    "mikuType" => "ListingDirectiveSeparation"
+                    "mikuType" => "ListingDirectiveSeparation",
+                    "line" => "         -- ^ sorted ---------------------"
                 }
             else
                 nil

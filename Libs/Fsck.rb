@@ -50,9 +50,6 @@ class Fsck
         end
 
         if item["mikuType"] == "NxTask" then
-            if item["domain"].nil? then
-                raise "[840e1dfa] with item: #{item}"
-            end
             return
         end
 

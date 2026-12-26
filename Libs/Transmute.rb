@@ -17,7 +17,6 @@ class Transmute
         end
         if item["mikuType"] == "NxOndate" and targetType == "NxTask" then
             Items::setAttribute(item["uuid"], "global-pos-07", GlobalPositioning::first_position() - 1)
-            Items::setAttribute(item["uuid"], "domain", Domains::interactivelyDecideDomain())
             Items::setAttribute(item["uuid"], "mikuType", "NxTask")
             return Items::itemOrNull(item["uuid"])
         end
@@ -30,14 +29,21 @@ class Transmute
             return Items::itemOrNull(item["uuid"])
         end
         if item["mikuType"] == "NxPriority" and targetType == "NxOpen" then
-            Items::setAttribute(item["uuid"], "domain", Domains::interactivelyDecideDomainOrNull())
             Items::setAttribute(item["uuid"], "mikuType", "NxOpen")
             return Items::itemOrNull(item["uuid"])
         end
         if item["mikuType"] == "NxPriority" and targetType == "NxTask" then
             Items::setAttribute(item["uuid"], "global-pos-07", GlobalPositioning::first_position() - 1)
-            Items::setAttribute(item["uuid"], "domain", Domains::interactivelyDecideDomain())
             Items::setAttribute(item["uuid"], "mikuType", "NxTask")
+            return Items::itemOrNull(item["uuid"])
+        end
+        if item["mikuType"] == "NxPriority" and targetType == "NxOndate" then
+            date = CommonUtils::interactivelyMakeADateOrNull()
+            if date.nil? then
+                return item
+            end
+            Items::setAttribute(item["uuid"], "date", date)
+            Items::setAttribute(item["uuid"], "mikuType", "NxOndate")
             return Items::itemOrNull(item["uuid"])
         end
         raise "(error a7093fd4-0236) I do not know how to transmute #{item["mikuType"]} to #{targetType}"
@@ -47,7 +53,7 @@ class Transmute
     def self.transmute(item)
         mapping = {
             "NxOndate" => ["NxDirective","NxPriority","NxTask", "Wave", "NxOpen"],
-            "NxPriority"   => ["NxTask", "NxOpen"],
+            "NxPriority"   => ["NxTask", "NxOpen", "NxOndate"],
         }
         targetTypes = mapping[item["mikuType"]]
         if targetTypes.nil? or targetTypes.empty? then

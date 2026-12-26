@@ -154,6 +154,12 @@ class PolyActions
             return
         end
 
+        if item["mikuType"] == "NxCounter" then
+            # I sometime run triple dot on a NxCounter wihtout meaning it.
+            # To destroy them we need to call destroy directly
+            return
+        end
+
         if LucilleCore::askQuestionAnswerAsBoolean("destroy: '#{PolyFunctions::toString(item).green} ? '", true) then
             PolyActions::destroy(item, true)
         end
